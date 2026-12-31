@@ -16,8 +16,8 @@ from Thread import CameraThread
 from detector import ManualDetector, StateJudge, NORMAL, DROWSY, POSTURE, AWAY
 
 
-RECORD_FILE = 'record.txt'  # 공부 기록: 한 줄에 한 번씩
-MINUTE = 1  # 1분 = 60초 (시연할 때는 1로 바꾸면 1분이 1초가 된다)
+RECORD_FILE = 'record.txt'
+MINUTE = 1  # 1로하면 1분 = 60초 
 COLORS = {NORMAL: '#c8e6c9', DROWSY: '#ffcdd2', POSTURE: '#ffe0b2', AWAY: '#e0e0e0', 
           '쉬는시간': '#bbdefb', '일시정지': '#fff9c4', '정지': '#ffffff'}
 ALERTS = {DROWSY: '<졸음 감지!>\n집중할 시간이야!', POSTURE: '<자세 불량!>\n집중할 시간이야!', AWAY: '<자리 비움!>\n집중할 시간이야!'}
@@ -37,16 +37,15 @@ class Form(QMainWindow, Ui_MainWindow):
         self.judge = StateJudge()
         self.last_image = None
         self.last_tick = 0.0
-        self.total_sec = 0.0   # 총 공부 시간: 시작 ~ 정지 (쉬는시간, 일시정지 제외)
-        self.focus_sec = 0.0   # 집중 시간
-        self.study_sec = 0.0   # 마지막 쉬는시간 이후 공부한 시간
-        self.break_left = 0.0  # 남은 쉬는시간
+        self.total_sec = 0.0
+        self.focus_sec = 0.0
+        self.study_sec = 0.0
+        self.break_left = 0.0
         self.paused = False
 
         self.start_time = None
         self.counts = {DROWSY: 0, POSTURE: 0, AWAY: 0}
 
-        # 화면 안내
         self.mini = False
         self.screen_state = None
         self.lblScreen.hide()
@@ -133,7 +132,7 @@ class Form(QMainWindow, Ui_MainWindow):
         self.mini = not self.mini
         if self.mini:
             self.lblImg.setFixedSize(320, 240)
-            self.lblImg.move(160, 120)  # 640x480 상자의 가운데
+            self.lblImg.move(160, 120)
             self.btnMini.setText("크게 보기")
         else:
             self.lblImg.setFixedSize(640, 480)
@@ -141,7 +140,6 @@ class Form(QMainWindow, Ui_MainWindow):
             self.btnMini.setText("작게 보기")
 
     def save_record(self):
-        # 예: 2026-12-30 14:20,3600,2900,2,1,0
         with open(RECORD_FILE, "a", encoding="utf-8") as f:
             f.write(f"{self.start_time:%Y-%m-%d %H:%M},"
                     f"{int(self.total_sec)},{int(self.focus_sec)},"
@@ -244,7 +242,6 @@ class Form(QMainWindow, Ui_MainWindow):
         self.listCapture.insertItem(0, QListWidgetItem(icon, f"{now:%H:%M} {alert}"))
 
     def closeEvent(self, event):
-        # 윈도우가 닫힐 때 스레드를 안전하게 종료시킵니다.
         print("X 버튼 클릭: 앱 종료 중...")
         self.stop_study()
         self.camera_thread.stop()

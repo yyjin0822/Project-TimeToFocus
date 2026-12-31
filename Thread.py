@@ -62,23 +62,17 @@ class CameraThread(QThread):
             print("Warning: 프레임을 읽어오지 못했습니다.")
             return False
 
-        # BGR -> RGB 변환
         rgb_image = cv2.cvtColor(cv_img, cv2.COLOR_BGR2RGB)
-
-        # 이미지 크기 및 채널 정보
+        
         h, w, ch = rgb_image.shape
 
-        # 한 줄의 바이트 수 계산
         bytes_per_line = ch * w
 
-        # NumPy 배열을 QImage로 변환
         convert_to_qt_format = QImage(
             rgb_image.data, w, h, bytes_per_line, QImage.Format_RGB888).copy()
 
-        # 640x480 크기에 맞게 비율을 유지하며 스케일링
         p = convert_to_qt_format.scaled(640, 480, Qt.KeepAspectRatio)
 
-        # 변환된 이미지 전달
         self.send_image.emit(p)
 
         return True
